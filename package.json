@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "displayName": "Worlds Edge Console",
   "unity": "6000.4",
+  "description": "Console system with commands and ui",
   "dependencies": {
     "com.unity.ugui": "2.0.0"
   },
   "author": {
-    "name": "Eza Studios",
+    "name": "EZA Studios",
     "url": "https://ezastudios.com/"
   }
 }
