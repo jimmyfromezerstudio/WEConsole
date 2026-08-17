@@ -1,0 +1,13 @@
+{
+  "name": "com.ezastudios.weconsole",
+  "version": "1.0.0",
+  "displayName": "Worlds Edge Console",
+  "unity": "6000.4",
+  "dependencies": {
+    "com.unity.ugui": "2.0.0"
+  },
+  "author": {
+    "name": "Eza Studios",
+    "url": "https://ezastudios.com/"
+  }
+}
