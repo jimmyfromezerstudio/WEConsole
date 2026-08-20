@@ -71,16 +71,9 @@ namespace EZAStudios.WEConsole
 
         public void DisplayMessage(string message)
         {
-            // get time
-            DateTime currentTime = DateTime.Now;
-            int hour = currentTime.Hour;
-            int minute = currentTime.Minute;
-            int second = currentTime.Second;
-            string time = $"[{hour}:{minute}:{second}]";
-
             // create message
             GameObject newConsoleText = Instantiate(consoleTextSchematic, textParent);
-            newConsoleText.GetComponent<TextMeshProUGUI>().text = time + " " + message;
+            newConsoleText.GetComponent<TextMeshProUGUI>().text = message;
             newConsoleText.SetActive(true);
 
             // scroll down if at bottom

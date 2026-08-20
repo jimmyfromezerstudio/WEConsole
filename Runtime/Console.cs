@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
@@ -16,7 +17,6 @@ namespace EZAStudios.WEConsole
 
         private Dictionary<string, CommandNode> commandTree = new Dictionary<string, CommandNode>();
         private ConsoleUI ui;
-        private MethodInfo test;
 
         private static Console Instance;
 
@@ -53,24 +53,10 @@ namespace EZAStudios.WEConsole
 
                         if (attribute != null)
                         {
-                            test = method;
                             RegisterCommand(method, attribute.Path, attribute.Description, attribute.IsCheat);
                         }
                     }
                 }
-            }
-
-            object[] args = new object[2];
-            args[0] = "studios";
-            args[1] = "100";
-
-            try
-            {
-                test.Invoke(null, args);
-            }
-            catch (TargetParameterCountException countException)
-            {
-
             }
         }
 
@@ -241,7 +227,7 @@ namespace EZAStudios.WEConsole
                     {
                         if (!Instance.allowCheats)
                         {
-                            Log("Cheats are not allowed");
+                            LogWarning("Cheats are not allowed");
                             return;
                         }
                     }
@@ -255,7 +241,7 @@ namespace EZAStudios.WEConsole
                         {
                             if (parameters[i].IsOptional == false)
                             {
-                                Log("Not enough parameters provided for this function");
+                                LogError("Not enough parameters provided for this function");
                                 return;
                             }
 
@@ -274,16 +260,16 @@ namespace EZAStudios.WEConsole
                 }
                 catch (NullReferenceException ex)
                 {
-                    Log("This command has no method attached to it :/");
+                    LogError("This command has no method attached to it :/");
                 }
                 catch (TargetParameterCountException ex)
                 {
-                    Log("The number of parameters specified does not match the expected number. (Probably too many)");
+                    LogError("The number of parameters specified does not match the expected number. (Probably too many)");
                 }
             }
             else
             {
-                Log($"Command \"{command}\" not found");
+                LogError($"Command \"{command}\" not found");
             }
         }
 
@@ -296,7 +282,30 @@ namespace EZAStudios.WEConsole
             StackTrace stackTrace = new StackTrace();
             MethodBase callingMethod = stackTrace.GetFrame(1).GetMethod();
             string caller = callingMethod.DeclaringType.Name;
-            Instance.ui.DisplayMessage($"{caller}: {message}");
+            string time = GetTime();
+            Instance.ui.DisplayMessage($"{time} {caller}: {message}");
+        }
+
+        /// <summary>
+        /// displays a message on the console as a warning
+        /// </summary>
+        /// <param name="message"></param>
+        public static void LogWarning(string message)
+        {
+            StackTrace stackTrace = new StackTrace();
+            MethodBase callingMethod = stackTrace.GetFrame(1).GetMethod();
+            string caller = callingMethod.DeclaringType.Name;
+            string time = GetTime();
+            Instance.ui.DisplayMessage($"<color=#ffe978><b>[!]</b> {time} {caller}: {message}</color>");
+        }
+
+        public static void LogError(string message)
+        {
+            StackTrace stackTrace = new StackTrace();
+            MethodBase callingMethod = stackTrace.GetFrame(1).GetMethod();
+            string caller = callingMethod.DeclaringType.Name;
+            string time = GetTime();
+            Instance.ui.DisplayMessage($"<color=#ff7878><b>[!]</b> {time} {caller}: {message}</color>");
         }
 
         /// <summary>
@@ -411,8 +420,46 @@ namespace EZAStudios.WEConsole
             }
 
             result = false;
-            Log("Please type 'enabled' or 'disabled'");
+            LogWarning("Please type 'enabled' or 'disabled'");
             return false;
+        }
+
+        /// <summary>
+        /// parses integers
+        /// </summary>
+        /// <param name="input"></param>
+        /// <param name="result"></param>
+        /// <returns></returns>
+        public static bool TryParseInt(string input, out int result)
+        {
+            if(int.TryParse(input, out result))
+            {
+                return true;
+            }
+            else
+            {
+                LogWarning("Please type a valid integer");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// parses floating point numbers
+        /// </summary>
+        /// <param name="input"></param>
+        /// <param name="result"></param>
+        /// <returns></returns>
+        public static bool TryParseFloat(string input, out float result)
+        {
+            if(float.TryParse(input, out result))
+            {
+                return true;
+            }
+            else
+            {
+                LogWarning("Please type a valid number");
+                return false;
+            }
         }
 
         /// <summary>
@@ -436,6 +483,17 @@ namespace EZAStudios.WEConsole
         public static void DisableCheats()
         {
             Instance.allowCheats = false;
+        }
+
+        public static string GetTime()
+        {
+            // get time
+            DateTime currentTime = DateTime.Now;
+            int hour = currentTime.Hour;
+            int minute = currentTime.Minute;
+            int second = currentTime.Second;
+            string time = $"[{hour}:{minute}:{second}]";
+            return time;
         }
     }
 }

@@ -1,6 +1,6 @@
 {
   "name": "com.ezastudios.weconsole",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "Worlds Edge Console",
   "unity": "6000.4",
   "description": "Console system with commands and ui",
